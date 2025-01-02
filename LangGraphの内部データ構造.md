@@ -7,3 +7,17 @@
 
 ## PostgreSQLのテーブル定義とworkflowの関係について
 
+langgraphのテーブル構造的には下記のテーブルがあることがわかっている
+
+```
+assistant
+assistant_versions
+checkpoint_blobs
+checkpoint_writes
+checkpoints
+cron
+run
+schema_migrations
+store
+thread
+```
