@@ -33,7 +33,7 @@ LangGraphはLLM（大規模言語モデル）を活用したエージェント�
 
 ## PostgreSQLのテーブル定義とworkflowの関係について
 
-langgraphのテーブル構造的には下記のテーブルがあることがわかっている
+langgraphのテーブル構造的には下記のテーブルがあることがわかっている。参考リンクをもとにまとめた。
 
 ```
 assistant
@@ -47,3 +47,42 @@ schema_migrations
 store
 thread
 ```
+
+## PostgreSQLのテーブル定義と内部データ構造の対応表
+
+LangGraphのデータ構造は、PostgreSQLのテーブル構造に基づいて次のように整理される。
+
+| 分類             | PostgreSQLテーブル         | LangGraphの内部データ構造 | 説明 |
+|------------------|-------------------------|----------------------------|------|
+| **Agent管理**   | `assistant`            | **Agent**                | LangGraphのエージェントの基本情報を管理するテーブル。 |
+|                  | `assistant_versions`    | **Agent Versioning**      | Agentのバージョン情報や更新リリースを管理する。 |
+| **Stateと変更管理** | `store`                | **Store (長期記憶)**      | アプリケーションやユーザーのデータを保存し、複数の会話にわたって必要なタイミングでアクセスする。LangChainの文脈では「長期記憶」と位置づけられる。 |
+|                  | `checkpoints`           | **Checkpointer Metadata (短期記憶)** | Checkpointerは特定のグラフの状態をスナップショットとして保存し、必要に応じてその状態を復元する機能を提供する。LangChainの文脈では「短期記憶」として、1回の会話内で必要な情報を保持する役割を担う。 |
+|                  | `checkpoint_blobs`      | **Checkpointer Blobs**    | Checkpointの詳細なデータを保存する。 |
+|                  | `checkpoint_writes`     | **Checkpointer Logs**     | Checkpointの変更書き込み操作を記録する。 |
+| **Workflow実行管理** | `run`                  | **Workflow Execution**  | Workflowの実行ログを保存する。 |
+|                  | `cron`                 | **Workflow Scheduling**   | 定期実行が必要なタスクを管理する。 |
+| **データ構造管理** | `schema_migrations`     | **Schema Migrations**   | LangGraphのスキーマ変更履歴を管理する。 |
+| **スレッド管理** | `thread`               | **Thread Management** | 各会話（スレッド）単位で管理され、`thread_id`というユニークIDを使って状態を管理する。スレッド内では前のLLM実行の内容を記憶した状態で次のLLMの実行が可能となる。 |
+
+## 解説
+
+1. **Agent管理の分類**
+   - `assistant`と`assistant_versions`はLangGraphのAgentの基本情報を管理し、バージョニングを使用した更新管理を支援する。
+
+2. **Stateと変更管理の分類**
+   - `store`は「長期記憶」として、複数の会話にわたる情報を保存・共有する役割を果たす。
+   - `checkpoints`は「短期記憶」として、1回の会話内での状態保存や復元を可能にする。
+
+3. **Workflow実行管理の分類**
+   - `run`と`cron`は、LangGraph内のWorkflowの実行と時間ベースのスケジュールを管理する。
+
+4. **データ構造管理の分類**
+   - `schema_migrations`はスキーマ変更を管理し、LangGraphの進化に対応する。
+
+5. **スレッド管理の分類**
+   - `thread`は各会話（スレッド）単位で管理され、`thread_id`を用いてユニークに識別される。同一スレッド内では前のLLM実行結果を引き継いだまま次のLLM実行を可能にする。
+
+## 参考リンク
+
+[[LangGraph Concepts: Memory](https://langchain-ai.github.io/langgraph/concepts/memory/)](https://langchain-ai.github.io/langgraph/concepts/memory/)
