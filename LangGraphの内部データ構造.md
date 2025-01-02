@@ -85,4 +85,4 @@ LangGraphのデータ構造は、PostgreSQLのテーブル構造に基づいて�
 
 ## 参考リンク
 
-[[LangGraph Concepts: Memory](https://langchain-ai.github.io/langgraph/concepts/memory/)](https://langchain-ai.github.io/langgraph/concepts/memory/)
+* [LangGraph Concepts: Memory](https://langchain-ai.github.io/langgraph/concepts/memory/)
